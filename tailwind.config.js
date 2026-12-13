@@ -11,6 +11,9 @@ const RADIUS = 16;
 module.exports = {
   content: ['./app/**/*.{js,jsx,ts,tsx}', './components/**/*.{js,jsx,ts,tsx}', './src/**/*.{js,jsx,ts,tsx}'],
   presets: [require('nativewind/preset')],
+  // 'class' statt 'media': NativeWind wirft sonst auf Web beim Hydrieren
+  // "Cannot manually set color scheme, as dark mode is type 'media'".
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {

@@ -98,11 +98,14 @@ export default function BoardScreen() {
       }
       Alert.alert(`Liste „${list.title}“`, undefined, [
         { text: 'Abbrechen', style: 'cancel' },
+        { text: 'Umbenennen', onPress: () => router.push({ pathname: '/list', params: { listId: list.id, title: list.title } }) },
         { text: 'Liste löschen', style: 'destructive', onPress: () => confirmDeleteList(list, count) },
       ]);
     },
     [confirmDeleteList],
   );
+
+  const openNewList = useCallback(() => router.push({ pathname: '/list', params: { boardId: id } }), [id]);
 
   const renderItem = useCallback(
     ({ item }: { item: Row }) => {
@@ -185,6 +188,15 @@ export default function BoardScreen() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.content}
         refreshControl={usePullToRefresh ? <RefreshControl refreshing={isRefreshing} onRefresh={refresh} /> : undefined}
+        ListFooterComponent={
+          <Pressable
+            accessibilityRole="button"
+            onPress={openNewList}
+            className="mt-6 items-center rounded-lg border border-dashed border-border py-3 active:bg-muted"
+          >
+            <Text className="text-base text-muted-foreground">+ Liste hinzufügen</Text>
+          </Pressable>
+        }
       />
       {Platform.OS !== 'ios' ? (
         <CardMenuModal card={menuCard} lists={lists} onOpen={openCard} onMove={moveToList} onClose={() => setMenuCard(null)} />

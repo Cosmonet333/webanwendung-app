@@ -1,5 +1,7 @@
 import { ActivityIndicator, Pressable, Text, type PressableProps } from 'react-native';
 
+import { COLORS } from '@/src/lib/theme';
+
 type ButtonProps = Omit<PressableProps, 'children'> & {
   title: string;
   variant?: 'primary' | 'ghost';
@@ -15,7 +17,7 @@ export function Button({ title, variant = 'primary', loading = false, disabled, 
       className={`min-h-12 flex-row items-center justify-center rounded-lg px-4 ${primary ? 'bg-primary' : 'bg-transparent'} ${disabled || loading ? 'opacity-60' : ''} ${className}`}
       {...props}
     >
-      {loading ? <ActivityIndicator color={primary ? '#082016' : '#222222'} /> : (
+      {loading ? <ActivityIndicator color={primary ? COLORS.primaryForeground : COLORS.foreground} /> : (
         <Text className={`text-base font-semibold ${primary ? 'text-primary-foreground' : 'text-foreground'}`}>{title}</Text>
       )}
     </Pressable>

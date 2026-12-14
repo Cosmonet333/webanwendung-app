@@ -2,6 +2,8 @@ import { forwardRef } from 'react';
 import { Text, TextInput, View, type TextInputProps } from 'react-native';
 import type { ComponentRef } from 'react';
 
+import { COLORS } from '@/src/lib/theme';
+
 type TextFieldProps = TextInputProps & { label: string; error?: string; containerClassName?: string };
 
 export const TextField = forwardRef<ComponentRef<typeof TextInput>, TextFieldProps>(function TextField({ label, error, className = '', containerClassName = '', ...props }, ref) {
@@ -11,7 +13,7 @@ export const TextField = forwardRef<ComponentRef<typeof TextInput>, TextFieldPro
       <TextInput
         ref={ref}
         className={`min-h-12 rounded-lg border border-input bg-background px-3 text-base text-foreground ${error ? 'border-destructive' : ''} ${className}`}
-        placeholderTextColor="#777777"
+        placeholderTextColor={COLORS.mutedForeground}
         accessibilityLabel={label}
         {...props}
       />

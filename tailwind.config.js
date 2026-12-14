@@ -1,9 +1,9 @@
 /** @type {import('tailwindcss').Config} */
 
-// Design-Tokens gespiegelt aus ../Webanwendung/src/app/globals.css (:root, Light-Theme).
-// Web nutzt OKLCH; React Native parst kein oklch(), daher exakt nach HSL umgerechnet.
-// Visuelle Nähe zu Web, keine Identität: Schatten und Animationen sind plattform-spezifisch.
-// Bei Änderungen im Web-Theme hier nachziehen.
+// Design-Tokens gespiegelt aus ../Webanwendung/src/app/globals.css (.dark): das Web läuft fest im
+// dunklen Theme (<html class="dark">), die App ebenso. Web nutzt OKLCH; React Native parst kein oklch(),
+// daher exakt nach sRGB umgerechnet. Gleiche Werte für JS-Stellen (Navigation, Spinner) in src/lib/theme.ts.
+// Bei Änderungen im Web-Theme hier und in theme.ts nachziehen.
 
 // --radius im Web: 1rem = 16px. In px angegeben, weil NativeWind rem mit 14px rechnet.
 const RADIUS = 16;
@@ -17,35 +17,36 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        background: 'hsl(0, 0%, 98.7%)',
-        foreground: 'hsl(0, 0%, 14.9%)',
+        background: '#171717',
+        foreground: '#e5e5e5',
         card: {
-          DEFAULT: 'hsl(0, 0%, 98.7%)',
-          foreground: 'hsl(0, 0%, 14.9%)',
+          DEFAULT: '#262626',
+          foreground: '#e5e5e5',
         },
         primary: {
-          DEFAULT: 'hsl(157.7, 92.1%, 50.2%)',
-          foreground: 'hsl(146.9, 48.3%, 6.9%)',
+          DEFAULT: '#0bf59e',
+          foreground: '#091a11',
         },
         secondary: {
-          DEFAULT: 'hsl(340, 14.4%, 95.9%)',
-          foreground: 'hsl(335, 13.8%, 34.1%)',
+          DEFAULT: '#262626',
+          foreground: '#e5e5e5',
         },
         muted: {
-          DEFAULT: 'hsl(330, 20%, 98%)',
-          foreground: 'hsl(340, 8.9%, 46.1%)',
+          DEFAULT: '#1f1f1f',
+          foreground: '#a3a3a3',
         },
         accent: {
-          DEFAULT: 'hsl(168, 100%, 96.1%)',
-          foreground: 'hsl(142.7, 82.4%, 31.4%)',
+          DEFAULT: '#0e9240',
+          foreground: '#8afde6',
         },
         destructive: {
-          DEFAULT: 'hsl(359.5, 72.2%, 50.5%)',
-          foreground: 'hsl(180, 0%, 98%)',
+          DEFAULT: '#f75d59',
+          foreground: '#fafafa',
         },
-        border: 'hsl(340, 13%, 91%)',
-        input: 'hsl(340, 13%, 91%)',
-        ring: 'hsl(157.7, 92.1%, 50.2%)',
+        border: '#404040',
+        input: '#404040',
+        ring: '#0bf59e',
+        'priority-high': '#fc9e47',
       },
       borderRadius: {
         sm: `${RADIUS * 0.6}px`,

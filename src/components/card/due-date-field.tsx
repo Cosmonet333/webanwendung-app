@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Platform, Pressable, Text, TextInput, View } from 'react-native';
 
 import { formatDue, fromDateOnly, isDateOnly, toDateOnly } from '@/src/lib/dates';
+import { COLORS } from '@/src/lib/theme';
 
 type DueDateFieldProps = {
   /** `YYYY-MM-DD` oder `null` */
@@ -48,6 +49,7 @@ function IOSPicker({ value, onChange }: DueDateFieldProps) {
         mode="date"
         display="compact"
         locale="de-DE"
+        themeVariant="dark"
         onValueChange={(_event, date) => onChange(toDateOnly(date))}
       />
     </View>
@@ -79,7 +81,7 @@ function WebInput({ value, onChange }: DueDateFieldProps) {
           else if (isDateOnly(next)) onChange(next);
         }}
         placeholder="JJJJ-MM-TT"
-        placeholderTextColor="#777777"
+        placeholderTextColor={COLORS.mutedForeground}
         accessibilityLabel="Fälligkeitsdatum im Format JJJJ-MM-TT"
         className={`min-h-12 rounded-lg border bg-background px-3 text-base text-foreground ${invalid ? 'border-destructive' : 'border-input'}`}
       />

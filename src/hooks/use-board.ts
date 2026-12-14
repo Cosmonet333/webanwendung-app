@@ -413,6 +413,38 @@ export function useBoard(boardId: string) {
     [moveCard],
   );
 
+  /**
+   * List löschen wie `deleteList` im Web, optimistisch: List und ihre Cards verschwinden sofort,
+   * die DB löscht die Cards per Kaskade mit. Bei Fehler kommt beides zurück.
+   */
+  const deleteList = useCallback(
+    async (listId: string) => {
+      const removedList = lists.find((list) => list.id === listId);
+      if (!removedList) return;
+      const removedCards = sortedCardsOf(cardsRef.current, listId);
+
+      setLists((current) => current.filter((list) => list.id !== listId));
+      updateCards((draft) => {
+        for (const card of removedCards) draft.delete(card.id);
+      });
+
+      try {
+        // Keine Row zurück heißt: schon anderswo gelöscht. Das Ziel ist erreicht.
+        const { error } = await supabase.from('lists').delete().eq('id', listId).select('id').maybeSingle();
+        if (error) throw new Error(error.code);
+      } catch {
+        setLists((current) =>
+          current.some((list) => list.id === listId) ? current : [...current, removedList].sort(comparePositions),
+        );
+        updateCards((draft) => {
+          for (const card of removedCards) if (!draft.has(card.id)) draft.set(card.id, card);
+        });
+        showNotice('Die Liste konnte nicht gelöscht werden.');
+      }
+    },
+    [lists, showNotice, updateCards],
+  );
+
   /** Für Event-Handler (nicht im Render verwenden): läuft für die Card gerade eine Mutation? */
   const isPending = useCallback((cardId: string) => pendingRef.current.has(cardId), []);
 
@@ -433,6 +465,7 @@ export function useBoard(boardId: string) {
     quickAdd,
     moveCard,
     moveCardToEnd,
+    deleteList,
     resetRows,
     isPending,
     applyRemote,

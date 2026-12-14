@@ -1,6 +1,8 @@
 import { memo, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
+import { COLORS } from '@/src/lib/theme';
+
 const TITLE_MAX = 200;
 
 type QuickAddRowProps = {
@@ -49,7 +51,7 @@ export const QuickAddRow = memo(function QuickAddRow({ listId, onAdd }: QuickAdd
           if (!text.trim()) setOpen(false);
         }}
         placeholder="Titel der Karte"
-        placeholderTextColor="#777777"
+        placeholderTextColor={COLORS.mutedForeground}
         accessibilityLabel="Titel der neuen Karte"
         className="min-h-11 px-3 text-base text-foreground"
       />

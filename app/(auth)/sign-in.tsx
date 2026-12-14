@@ -58,7 +58,7 @@ export default function SignInScreen() {
     <KeyboardAvoidingView className="flex-1 bg-background" behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView contentContainerClassName="flex-grow justify-center px-6 py-10" keyboardShouldPersistTaps="handled">
         <View className="mx-auto w-full max-w-md gap-6">
-          <View className="gap-2"><Text className="text-3xl font-bold text-foreground">Bei Flow Board anmelden</Text><Text className="text-base text-muted-foreground">Melde dich mit deinem bestehenden Konto an.</Text></View>
+          <View className="gap-2"><Text className="text-3xl font-bold text-foreground">Bei Kartenfluss anmelden</Text><Text className="text-base text-muted-foreground">Melde dich mit deinem bestehenden Konto an.</Text></View>
           <View className="gap-4">
             <TextField label="E-Mail" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" textContentType="emailAddress" returnKeyType="next" onSubmitEditing={() => passwordRef.current?.focus()} blurOnSubmit={false} />
             <TextField ref={passwordRef} label="Passwort" value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" textContentType="password" returnKeyType="go" onSubmitEditing={signIn} />

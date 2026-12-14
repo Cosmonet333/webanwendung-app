@@ -48,7 +48,7 @@ export default function SignUpScreen() {
             </View>
           ) : (
             <>
-              <View className="gap-2"><Text className="text-3xl font-bold text-foreground">Konto erstellen</Text><Text className="text-base text-muted-foreground">Registriere dich für Flow Board.</Text></View>
+              <View className="gap-2"><Text className="text-3xl font-bold text-foreground">Konto erstellen</Text><Text className="text-base text-muted-foreground">Registriere dich für Kartenfluss.</Text></View>
               <View className="gap-4">
                 <TextField label="E-Mail" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" textContentType="emailAddress" returnKeyType="next" onSubmitEditing={() => passwordRef.current?.focus()} blurOnSubmit={false} />
                 <TextField ref={passwordRef} label="Passwort" value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" textContentType="newPassword" returnKeyType="go" onSubmitEditing={signUp} />

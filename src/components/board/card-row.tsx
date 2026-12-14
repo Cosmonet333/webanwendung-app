@@ -47,7 +47,7 @@ export const CardRow = memo(function CardRow({ card, onOpen, onMenu }: CardRowPr
           <View className="flex-row items-center gap-2">
             {URGENT_PRIORITIES.has(card.priority) ? (
               <View
-                className={`h-2.5 w-2.5 rounded-full ${card.priority === 'urgent' ? 'bg-destructive' : 'bg-orange-500'}`}
+                className={`h-2.5 w-2.5 rounded-full ${card.priority === 'urgent' ? 'bg-destructive' : 'bg-priority-high'}`}
                 accessibilityLabel={card.priority === 'urgent' ? 'Priorität dringend' : 'Priorität hoch'}
               />
             ) : null}

@@ -15,7 +15,7 @@ React-Native-App (Expo SDK 58, Expo Router, NativeWind v4) auf derselben Supabas
 | 03 | Board-Screen: Lists, Cards, Quick-Add, DnD | `specs/03-cards-liste.md` | Native | 02 | fertig |
 | 04 | Card-Detail-Modal | `specs/04-card-detail.md` | Native | 03 | fertig |
 | W1 | Bearer-Auth im Route Handler `/api/ai/generate-cards` | `specs/05-smart-card-gen.md` (Abschnitt W1) | **Web** | – | fertig |
-| 05 | Smart-Card-Generation | `specs/05-smart-card-gen.md` | Native | 03, **W1 deployt** | in Arbeit |
+| 05 | Smart-Card-Generation | `specs/05-smart-card-gen.md` | Native | 03, **W1 deployt** | fertig |
 | 06 | Realtime pro Board | `specs/06-realtime.md` | Native | 03 (04/05 empfohlen) | fertig |
 
 Status-Werte: offen / in Arbeit / fertig

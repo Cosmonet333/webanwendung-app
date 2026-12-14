@@ -1,5 +1,11 @@
 import { Stack } from 'expo-router';
 
 export default function AppLayout() {
-  return <Stack screenOptions={{ headerShown: true, title: 'Flow Board' }} />;
+  return (
+    <Stack screenOptions={{ headerShown: true }}>
+      <Stack.Screen name="index" options={{ title: 'Boards' }} />
+      <Stack.Screen name="new-board" options={{ title: 'Neues Board', presentation: 'modal' }} />
+      <Stack.Screen name="board/[id]" options={{ title: '' }} />
+    </Stack>
+  );
 }

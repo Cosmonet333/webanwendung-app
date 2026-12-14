@@ -1,4 +1,5 @@
 import { Stack } from 'expo-router';
+import { Platform } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
 import 'react-native-reanimated';
 import '../global.css';
@@ -20,7 +21,9 @@ export default function RootLayout() {
 }
 
 function RootNavigator() {
-  const { session } = useAuth();
+  const { session, isLoading } = useAuth();
+  // Web hat keinen Splash Screen: bis die Session geladen ist nichts rendern, sonst blitzt die Anmeldung kurz auf.
+  if (Platform.OS === 'web' && isLoading) return null;
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={!!session}>

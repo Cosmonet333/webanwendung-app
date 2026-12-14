@@ -1,6 +1,6 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import ReorderableList, { type ReorderableListReorderEvent } from 'react-native-reorderable-list';
 
 import { CardMenuModal, showCardMenuIOS } from '@/src/components/board/card-menu';
@@ -11,7 +11,7 @@ import { QuickAddRow } from '@/src/components/board/quick-add-row';
 import { Button } from '@/src/components/ui/button';
 import { useBoard } from '@/src/hooks/use-board';
 import { useBoardRealtime } from '@/src/hooks/use-board-realtime';
-import { resolveDrop, type BoardCard, type Row } from '@/src/lib/board-rows';
+import { resolveDrop, type BoardCard, type BoardList, type Row } from '@/src/lib/board-rows';
 
 export default function BoardScreen() {
   const { id, title: initialTitle } = useLocalSearchParams<{ id: string; title?: string }>();
@@ -27,6 +27,7 @@ export default function BoardScreen() {
     quickAdd,
     moveCard,
     moveCardToEnd,
+    deleteList,
     resetRows,
     applyRemote,
     refetch,
@@ -67,15 +68,58 @@ export default function BoardScreen() {
     [id],
   );
 
+  /** Wie im Web: leere Lists ohne Rückfrage löschen, sonst mit Kartenzahl nachfragen. */
+  const confirmDeleteList = useCallback(
+    (list: BoardList, count: number) => {
+      const remove = () => void deleteList(list.id);
+      if (count === 0) {
+        remove();
+        return;
+      }
+      const cardsLabel = count === 1 ? '1 Karte' : `${count} Karten`;
+      const message = `Die Liste enthält ${cardsLabel}. Alle Karten werden mitgelöscht. Das lässt sich nicht rückgängig machen.`;
+      if (Platform.OS === 'web') {
+        if (window.confirm(`Liste „${list.title}“ löschen?\n\n${message}`)) remove();
+        return;
+      }
+      Alert.alert(`Liste „${list.title}“ löschen?`, message, [
+        { text: 'Abbrechen', style: 'cancel' },
+        { text: 'Endgültig löschen', style: 'destructive', onPress: remove },
+      ]);
+    },
+    [deleteList],
+  );
+
+  const openListMenu = useCallback(
+    (list: BoardList, count: number) => {
+      if (Platform.OS === 'web') {
+        confirmDeleteList(list, Math.max(count, 1));
+        return;
+      }
+      Alert.alert(`Liste „${list.title}“`, undefined, [
+        { text: 'Abbrechen', style: 'cancel' },
+        { text: 'Liste löschen', style: 'destructive', onPress: () => confirmDeleteList(list, count) },
+      ]);
+    },
+    [confirmDeleteList],
+  );
+
   const renderItem = useCallback(
     ({ item }: { item: Row }) => {
       if (item.kind === 'header') {
-        return <ListHeader title={item.list.title} count={item.count} onGenerate={() => openGenerate(item.list.id, item.list.title)} />;
+        return (
+          <ListHeader
+            title={item.list.title}
+            count={item.count}
+            onGenerate={() => openGenerate(item.list.id, item.list.title)}
+            onMenu={() => openListMenu(item.list, item.count)}
+          />
+        );
       }
       if (item.kind === 'quick-add') return <QuickAddRow listId={item.listId} onAdd={quickAdd} />;
       return <CardRow card={item.card} onOpen={openCard} onMenu={openMenu} />;
     },
-    [openCard, openGenerate, openMenu, quickAdd],
+    [openCard, openGenerate, openListMenu, openMenu, quickAdd],
   );
 
   // Pull-to-Refresh nur auf iOS: auf Android blockiert ein refreshControl mit Gesture Handler 3 das Ziehen

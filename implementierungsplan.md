@@ -11,8 +11,8 @@ React-Native-App (Expo SDK 58, Expo Router, NativeWind v4) auf derselben Supabas
 |---|---|---|---|---|---|
 | 00 | Skeleton, Token-Sync, Supabase-Client, Deny-Rule | – | Native | – | fertig |
 | 01 | Auth plus geschützte Routen plus AppState-Refresh | `specs/01-auth.md` | Native | 00 | fertig |
-| 02 | Boards-Liste plus Board-Create | `specs/02-boards-liste.md` | Native | 01 | in Arbeit |
-| 03 | Board-Screen: Lists, Cards, Quick-Add, DnD | `specs/03-cards-liste.md` | Native | 02 | offen |
+| 02 | Boards-Liste plus Board-Create | `specs/02-boards-liste.md` | Native | 01 | fertig |
+| 03 | Board-Screen: Lists, Cards, Quick-Add, DnD | `specs/03-cards-liste.md` | Native | 02 | in Arbeit |
 | 04 | Card-Detail-Modal | `specs/04-card-detail.md` | Native | 03 | offen |
 | W1 | Bearer-Auth im Route Handler `/api/ai/generate-cards` | `specs/05-smart-card-gen.md` (Abschnitt W1) | **Web** | – | offen |
 | 05 | Smart-Card-Generation | `specs/05-smart-card-gen.md` | Native | 03, **W1 deployt** | offen |

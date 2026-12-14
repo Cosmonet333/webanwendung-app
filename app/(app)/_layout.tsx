@@ -7,6 +7,7 @@ export default function AppLayout() {
       <Stack.Screen name="new-board" options={{ title: 'Neues Board', presentation: 'modal' }} />
       <Stack.Screen name="board/[id]" options={{ title: '' }} />
       <Stack.Screen name="card/[id]" options={{ title: 'Karte', presentation: 'modal' }} />
+      <Stack.Screen name="generate" options={{ title: 'Vorschläge', presentation: 'modal' }} />
     </Stack>
   );
 }

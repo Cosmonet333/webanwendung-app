@@ -60,13 +60,22 @@ export default function BoardScreen() {
     [moveCard, resetRows, rows],
   );
 
+  const openGenerate = useCallback(
+    (listId: string, listTitle: string) => {
+      router.push({ pathname: '/generate', params: { boardId: id, listId, listTitle } });
+    },
+    [id],
+  );
+
   const renderItem = useCallback(
     ({ item }: { item: Row }) => {
-      if (item.kind === 'header') return <ListHeader title={item.list.title} count={item.count} />;
+      if (item.kind === 'header') {
+        return <ListHeader title={item.list.title} count={item.count} onGenerate={() => openGenerate(item.list.id, item.list.title)} />;
+      }
       if (item.kind === 'quick-add') return <QuickAddRow listId={item.listId} onAdd={quickAdd} />;
       return <CardRow card={item.card} onOpen={openCard} onMenu={openMenu} />;
     },
-    [openCard, openMenu, quickAdd],
+    [openCard, openGenerate, openMenu, quickAdd],
   );
 
   // Pull-to-Refresh nur auf iOS: auf Android blockiert ein refreshControl mit Gesture Handler 3 das Ziehen

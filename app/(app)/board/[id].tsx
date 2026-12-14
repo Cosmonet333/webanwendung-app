@@ -5,16 +5,34 @@ import ReorderableList, { type ReorderableListReorderEvent } from 'react-native-
 
 import { CardMenuModal, showCardMenuIOS } from '@/src/components/board/card-menu';
 import { CardRow } from '@/src/components/board/card-row';
+import { ConnectionBanner } from '@/src/components/board/connection-banner';
 import { ListHeader } from '@/src/components/board/list-header';
 import { QuickAddRow } from '@/src/components/board/quick-add-row';
 import { Button } from '@/src/components/ui/button';
 import { useBoard } from '@/src/hooks/use-board';
+import { useBoardRealtime } from '@/src/hooks/use-board-realtime';
 import { resolveDrop, type BoardCard, type Row } from '@/src/lib/board-rows';
 
 export default function BoardScreen() {
   const { id, title: initialTitle } = useLocalSearchParams<{ id: string; title?: string }>();
-  const { status, title, lists, rows, isRefreshing, notice, refresh, retry, quickAdd, moveCard, moveCardToEnd, resetRows } =
-    useBoard(id);
+  const {
+    status,
+    title,
+    lists,
+    rows,
+    isRefreshing,
+    notice,
+    refresh,
+    retry,
+    quickAdd,
+    moveCard,
+    moveCardToEnd,
+    resetRows,
+    applyRemote,
+    refetch,
+  } = useBoard(id);
+  // Live-Änderungen aus dem Web oder von anderen Geräten (Spec 06).
+  const showConnectionBanner = useBoardRealtime(id, { onEvents: applyRemote, onSubscribed: refetch });
   const [menuCard, setMenuCard] = useState<BoardCard | null>(null);
 
   const openCard = useCallback((card: BoardCard) => {
@@ -98,6 +116,7 @@ export default function BoardScreen() {
   return (
     <KeyboardAvoidingView className="flex-1 bg-background" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       {header}
+      {showConnectionBanner ? <ConnectionBanner /> : null}
       {notice ? (
         <View className="border-b border-border bg-secondary px-4 py-2">
           <Text accessibilityRole="alert" accessibilityLiveRegion="polite" className="text-sm text-destructive">

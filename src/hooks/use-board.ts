@@ -1,6 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import type { CardRowRemote, RemoteEvent } from '@/src/hooks/use-board-realtime';
 import { buildRows, type BoardCard, type BoardList } from '@/src/lib/board-rows';
 import { UNIQUE_VIOLATION, comparePositions, keyAtEnd, keyForPlacement } from '@/src/lib/positions';
 import { supabase } from '@/src/lib/supabase';
@@ -62,6 +63,11 @@ function sortedCardsOf(cards: Map<string, BoardCard>, listId: string, excludeId?
 
 let tempCounter = 0;
 
+function toBoardCard(row: CardRowRemote, clientKey?: string): BoardCard {
+  const { id, list_id, title, position, description, due_date, completed_at, priority, updated_at } = row;
+  return { id, list_id, title, position, description, due_date, completed_at, priority, updated_at, clientKey };
+}
+
 /**
  * Board-Screen-State: Lists, Cards (normalisiert als Map), flache Rows für die ReorderableList.
  * Quick-Add und Verschieben laufen optimistisch; Cards mit laufender Mutation stehen im Pending-Set
@@ -78,6 +84,9 @@ export function useBoard(boardId: string) {
 
   const cardsRef = useRef(cards);
   const pendingRef = useRef(new Set<string>());
+  /** Realtime-Events für Cards mit laufender Mutation, angewendet nach deren Abschluss (kein Zurückspringen). */
+  const bufferedRef = useRef(new Map<string, CardRowRemote>());
+  const loadedRef = useRef(false);
   const requestIdRef = useRef(0);
   const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -108,7 +117,8 @@ export function useBoard(boardId: string) {
       setIsRefreshing(false);
       if (result.kind !== 'ok') {
         // Beim Nachladen bleibt der bekannte Stand stehen, nur die Meldung kommt.
-        if (isReload && result.kind === 'error') showNotice('Board konnte nicht aktualisiert werden.');
+        // Erst nach dem ersten erfolgreichen Laden: ein Realtime-Refetch kann das Erstladen überholen.
+        if (isReload && loadedRef.current && result.kind === 'error') showNotice('Board konnte nicht aktualisiert werden.');
         else setStatus(result.kind);
         return;
       }
@@ -117,13 +127,15 @@ export function useBoard(boardId: string) {
       updateCards((draft) => {
         const local = new Map(draft);
         draft.clear();
-        for (const card of result.cards) draft.set(card.id, card);
+        // clientKey behalten, sonst würde eine per Quick-Add angelegte Zeile neu aufgebaut.
+        for (const card of result.cards) draft.set(card.id, { ...card, clientKey: local.get(card.id)?.clientKey });
         // Laufende Mutationen (Temp-Cards, Drags) nicht vom Server-Stand überschreiben lassen.
         for (const id of pendingRef.current) {
           const card = local.get(id);
           if (card) draft.set(id, card);
         }
       });
+      loadedRef.current = true;
       setStatus('ready');
     },
     [showNotice, updateCards],
@@ -164,6 +176,89 @@ export function useBoard(boardId: string) {
 
   /** Nach einem verworfenen Drop die Rows neu ausgeben, ohne den State zu ändern. */
   const resetRows = useCallback(() => setRowsToken((value) => value + 1), []);
+
+  /**
+   * Realtime-Events übernehmen (Spec 06). Cards: Upsert nur, wenn neuer oder gleich alt (`updated_at`);
+   * während einer eigenen Mutation gepuffert. DELETE nur für lokal bekannte IDs; eine gelöschte List nimmt
+   * ihre Cards mit. Ohne tatsächliche Änderung kein Render (z. B. DELETEs aus anderen Boards).
+   */
+  const applyRemote = useCallback(
+    (events: RemoteEvent[]) => {
+      const next = new Map(cardsRef.current);
+      let cardsChanged = false;
+      const listUpserts = new Map<string, BoardList>();
+      const listDeletes = new Set<string>();
+
+      for (const event of events) {
+        if (event.table === 'cards' && event.type === 'upsert') {
+          const row = event.row;
+          if (row.board_id !== boardId) {
+            cardsChanged = next.delete(row.id) || cardsChanged;
+            continue;
+          }
+          if (pendingRef.current.has(row.id)) {
+            bufferedRef.current.set(row.id, row);
+            continue;
+          }
+          const local = next.get(row.id);
+          if (!local) {
+            // Echo eines eigenen Quick-Adds, dessen Antwort noch aussteht: die Temp-Card wird gleich ersetzt.
+            const isOwnEcho = [...next.values()].some(
+              (card) => card.id.startsWith('temp-') && card.list_id === row.list_id && card.position === row.position,
+            );
+            if (isOwnEcho) continue;
+          }
+          if (!local || row.updated_at >= local.updated_at) {
+            next.set(row.id, toBoardCard(row, local?.clientKey));
+            cardsChanged = true;
+          }
+        } else if (event.table === 'cards' && event.type === 'delete') {
+          cardsChanged = next.delete(event.id) || cardsChanged;
+        } else if (event.table === 'lists' && event.type === 'upsert') {
+          if (event.row.board_id !== boardId) continue;
+          listUpserts.set(event.row.id, { id: event.row.id, title: event.row.title, position: event.row.position });
+        } else if (event.table === 'lists' && event.type === 'delete') {
+          listDeletes.add(event.id);
+        }
+      }
+
+      if (listDeletes.size > 0) {
+        for (const card of next.values()) {
+          if (listDeletes.has(card.list_id)) {
+            next.delete(card.id);
+            cardsChanged = true;
+          }
+        }
+      }
+
+      if (cardsChanged) {
+        cardsRef.current = next;
+        setCards(next);
+      }
+      if (listUpserts.size > 0 || listDeletes.size > 0) {
+        setLists((current) => {
+          const known = current.some((list) => listDeletes.has(list.id)) || listUpserts.size > 0;
+          if (!known) return current;
+          const merged = new Map(current.filter((list) => !listDeletes.has(list.id)).map((list) => [list.id, list]));
+          for (const [id, list] of listUpserts) merged.set(id, list);
+          return [...merged.values()].sort(comparePositions);
+        });
+      }
+    },
+    [boardId],
+  );
+
+  /** Mutation fertig: aus dem Pending-Set nehmen und ein zwischenzeitlich gepuffertes Event anwenden. */
+  const settle = useCallback(
+    (cardId: string) => {
+      pendingRef.current.delete(cardId);
+      const buffered = bufferedRef.current.get(cardId);
+      if (!buffered) return;
+      bufferedRef.current.delete(cardId);
+      applyRemote([{ table: 'cards', type: 'upsert', row: buffered }]);
+    },
+    [applyRemote],
+  );
 
   /** Quick-Add wie `createCard` im Web, optimistisch. `false` bei Fehler, damit der Text erhalten bleibt. */
   const quickAdd = useCallback(
@@ -231,10 +326,10 @@ export function useBoard(boardId: string) {
         showNotice(CREATE_ERROR);
         return false;
       } finally {
-        pendingRef.current.delete(tempId);
+        settle(tempId);
       }
     },
-    [boardId, showNotice, updateCards],
+    [boardId, settle, showNotice, updateCards],
   );
 
   /**
@@ -303,10 +398,10 @@ export function useBoard(boardId: string) {
         });
         showNotice(MOVE_ERROR);
       } finally {
-        pendingRef.current.delete(cardId);
+        settle(cardId);
       }
     },
-    [showNotice, updateCards],
+    [settle, showNotice, updateCards],
   );
 
   /** „Verschieben nach…“: ans Ende der gewählten List. */
@@ -322,6 +417,8 @@ export function useBoard(boardId: string) {
   const isPending = useCallback((cardId: string) => pendingRef.current.has(cardId), []);
 
   const refresh = useCallback(() => load('refresh'), [load]);
+  /** Stilles Nachladen nach (erneutem) Realtime-SUBSCRIBED. */
+  const refetch = useCallback(() => void load('silent'), [load]);
   const retry = useCallback(() => load('initial'), [load]);
 
   return {
@@ -338,5 +435,7 @@ export function useBoard(boardId: string) {
     moveCardToEnd,
     resetRows,
     isPending,
+    applyRemote,
+    refetch,
   };
 }
